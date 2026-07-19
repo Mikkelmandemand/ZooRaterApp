@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { USER_COOKIE } from "@/lib/constants";
-import { RATING_CATEGORIES } from "@/lib/categories";
+import { RATING_CATEGORIES, type RatingCategoryKey } from "@/lib/categories";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
@@ -85,7 +85,7 @@ export async function submitRating(formData: FormData) {
       c.key,
       Math.min(10, Math.max(1, Number(formData.get(c.key)) || 5)),
     ])
-  );
+  ) as Record<RatingCategoryKey, number>;
 
   const favoriteAnimal = String(formData.get("favoriteAnimal") ?? "").trim();
   const comment = String(formData.get("comment") ?? "").trim();
