@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/current-user";
 import { getMyRatings } from "@/lib/data";
+import { averageRating } from "@/lib/categories";
 
 export default async function MyRatingsPage() {
   const user = await getCurrentUser();
@@ -50,7 +51,7 @@ export default async function MyRatingsPage() {
               </div>
               <div className="text-right">
                 <div className="text-xl font-black">
-                  {rating.overall}
+                  {averageRating(rating).toFixed(1)}
                   <span className="text-sm font-normal text-stone-500">
                     /10
                   </span>

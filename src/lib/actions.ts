@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { USER_COOKIE } from "@/lib/constants";
-import { RATING_CATEGORIES, type RatingCategoryKey } from "@/lib/categories";
+import {
+  RATING_CATEGORIES,
+  MAX_FAVORITE_ANIMALS,
+  type RatingCategoryKey,
+} from "@/lib/categories";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
@@ -43,6 +47,8 @@ export async function switchUser() {
 export async function createZoo(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const location = String(formData.get("location") ?? "").trim();
+  const ticketPriceRaw = String(formData.get("ticketPrice") ?? "").trim();
+  const ticketPrice = ticketPriceRaw ? Number(ticketPriceRaw) : null;
 
   if (!name) {
     redirect("/?fejl=navn-mangler");
@@ -55,7 +61,14 @@ export async function createZoo(formData: FormData) {
     redirect("/?fejl=findes-allerede");
   }
 
-  await prisma.zoo.create({ data: { name, location: location || null } });
+  await prisma.zoo.create({
+    data: {
+      name,
+      location: location || null,
+      ticketPrice:
+        ticketPrice !== null && !Number.isNaN(ticketPrice) ? ticketPrice : null,
+    },
+  });
 
   revalidatePath("/");
   redirect("/");
@@ -87,7 +100,12 @@ export async function submitRating(formData: FormData) {
     ])
   ) as Record<RatingCategoryKey, number>;
 
-  const favoriteAnimal = String(formData.get("favoriteAnimal") ?? "").trim();
+  const favoriteAnimals = String(formData.get("favoriteAnimals") ?? "")
+    .split(",")
+    .map((a) => a.trim())
+    .filter(Boolean)
+    .slice(0, MAX_FAVORITE_ANIMALS);
+
   const comment = String(formData.get("comment") ?? "").trim();
   const visitDateRaw = String(formData.get("visitDate") ?? "");
   const visitDate = visitDateRaw ? new Date(visitDateRaw) : new Date();
@@ -96,7 +114,7 @@ export async function submitRating(formData: FormData) {
     where: { userId_zooId: { userId: userId as string, zooId } },
     update: {
       ...ratingValues,
-      favoriteAnimal: favoriteAnimal || null,
+      favoriteAnimals,
       comment: comment || null,
       visitDate,
     },
@@ -104,7 +122,7 @@ export async function submitRating(formData: FormData) {
       userId: userId as string,
       zooId,
       ...ratingValues,
-      favoriteAnimal: favoriteAnimal || null,
+      favoriteAnimals,
       comment: comment || null,
       visitDate,
     },

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { averageRating } from "@/lib/categories";
 
 function average(values: number[]) {
   if (values.length === 0) return null;
@@ -18,8 +19,9 @@ export async function getOverview() {
     id: zoo.id,
     name: zoo.name,
     location: zoo.location,
+    ticketPrice: zoo.ticketPrice,
     raterCount: zoo.ratings.length,
-    overallScore: average(zoo.ratings.map((r) => r.overall)),
+    overallScore: average(zoo.ratings.map((r) => averageRating(r))),
   }));
 
   return withAverages.sort(
