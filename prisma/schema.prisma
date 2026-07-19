@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  emoji     String   @default("🦁")
+  createdAt DateTime @default(now())
+
+  ratings Rating[]
+}
+
+model Zoo {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  location  String?
+  createdAt DateTime @default(now())
+
+  ratings Rating[]
+}
+
+model Rating {
+  id             String   @id @default(cuid())
+  userId         String
+  zooId          String
+  animals        Int
+  facilities     Int
+  food           Int
+  price          Int
+  kidFriendly    Int
+  overall        Int
+  favoriteAnimal String?
+  comment        String?
+  visitDate      DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  zoo  Zoo  @relation(fields: [zooId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, zooId])
+}
