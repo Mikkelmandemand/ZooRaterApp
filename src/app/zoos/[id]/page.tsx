@@ -17,7 +17,11 @@ export default async function ZooDetailPage({
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black">{zoo.name}</h1>
-          {zoo.location && <p className="text-stone-600">{zoo.location}</p>}
+          <p className="text-stone-600">
+            {zoo.location}
+            {zoo.location && zoo.ticketPrice !== null && " · "}
+            {zoo.ticketPrice !== null && `${zoo.ticketPrice} kr`}
+          </p>
         </div>
         <Link
           href={`/me/rate?zooId=${zoo.id}`}
@@ -53,10 +57,12 @@ export default async function ZooDetailPage({
                   </span>
                 ))}
               </div>
-              {rating.favoriteAnimal && (
+              {rating.favoriteAnimals.length > 0 && (
                 <p className="mt-2 text-sm">
                   🌟 Yndlingsdyr:{" "}
-                  <span className="font-medium">{rating.favoriteAnimal}</span>
+                  <span className="font-medium">
+                    {rating.favoriteAnimals.join(", ")}
+                  </span>
                 </p>
               )}
               {rating.comment && (

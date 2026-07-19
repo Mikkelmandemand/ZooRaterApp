@@ -2,7 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/current-user";
 import { getZooDetail, getRatingForEdit } from "@/lib/data";
 import { submitRating } from "@/lib/actions";
-import { RATING_CATEGORIES } from "@/lib/categories";
+import { RATING_CATEGORIES, MAX_FAVORITE_ANIMALS } from "@/lib/categories";
 
 function toDateInputValue(date: Date) {
   return date.toISOString().slice(0, 10);
@@ -32,7 +32,7 @@ export default async function RateZooPage({
       <form action={submitRating} className="space-y-5">
         <input type="hidden" name="zooId" value={zoo.id} />
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {RATING_CATEGORIES.map((c) => (
             <div key={c.key}>
               <label className="mb-1 block text-sm font-semibold">
@@ -57,11 +57,14 @@ export default async function RateZooPage({
           </label>
           <input
             type="text"
-            name="favoriteAnimal"
-            defaultValue={existingRating?.favoriteAnimal ?? ""}
-            placeholder="fx Giraf"
+            name="favoriteAnimals"
+            defaultValue={existingRating?.favoriteAnimals.join(", ") ?? ""}
+            placeholder="fx Giraf, Elefant, Løve"
             className="w-full rounded-lg border-2 border-stone-900 px-3 py-2"
           />
+          <p className="mt-1 text-xs text-stone-500">
+            Adskil med komma, maks. {MAX_FAVORITE_ANIMALS}.
+          </p>
         </div>
 
         <div>

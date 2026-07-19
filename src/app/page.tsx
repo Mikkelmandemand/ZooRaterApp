@@ -49,6 +49,13 @@ export default async function Home({
             placeholder="Sted (valgfrit)"
             className="min-w-0 flex-1 rounded-lg border-2 border-stone-900 px-3 py-2"
           />
+          <input
+            type="number"
+            name="ticketPrice"
+            min={0}
+            placeholder="Pris (kr)"
+            className="w-32 min-w-0 rounded-lg border-2 border-stone-900 px-3 py-2"
+          />
           <button
             type="submit"
             className="rounded-lg bg-stone-900 px-4 py-2 font-semibold text-amber-50 hover:bg-stone-700"
@@ -75,6 +82,11 @@ export default async function Home({
                 {zoo.location && (
                   <span className="ml-2 text-sm text-stone-500">
                     {zoo.location}
+                  </span>
+                )}
+                {zoo.ticketPrice !== null && (
+                  <span className="ml-2 text-sm text-stone-500">
+                    · {zoo.ticketPrice} kr
                   </span>
                 )}
               </Link>
